@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <title>Kjøretøykontroll</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1rem;
+      background:#f5f5f5;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .card {
+      background:#fff;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+      gap:0.75rem 1rem;
+    }
+    label {
+      font-size:0.9rem;
+      font-weight:500;
+      display:block;
+      margin-bottom:0.15rem;
+    }
+    input, select, textarea {
+      width:100%;
+      padding:0.4rem 0.5rem;
+      border-radius:4px;
+      border:1px solid #ccc;
+      font-size:0.9rem;
+      box-sizing:border-box;
+    }
+    textarea {
+      min-height:3rem;
+      resize:vertical;
+    }
+    .section-title {
+      margin-top:1.2rem;
+      font-weight:600;
+      border-bottom:1px solid #ddd;
+      padding-bottom:0.25rem;
+    }
+    .check-row {
+      display:grid;
+      grid-template-columns: minmax(70px,90px) minmax(0,1.8fr) minmax(0,0.9fr) minmax(0,1.4fr);
+      gap:0.5rem;
+      align-items:center;
+      padding:0.35rem 0;
+      border-bottom:1px solid #f0f0f0;
+    }
+    .check-row-header {
+      font-size:0.8rem;
+      text-transform:uppercase;
+      letter-spacing:0.04em;
+      color:#555;
+    }
+    .pkt {
+      font-weight:500;
+    }
+    .footer-note {
+      font-size:0.8rem;
+      color:#555;
+      margin-top:0.5rem;
+    }
+    .btn {
+      margin-top:0.5rem;
+      margin-right:0.5rem;
+      padding:0.5rem 0.9rem;
+      border-radius:4px;
+      border:none;
+      font-size:0.9rem;
+      cursor:pointer;
+      background:#222;
+      color:#fff;
+    }
+    .btn.secondary {
+      background:#666;
+    }
+    .btn.print {
+      background:#0b5ed7;
+    }
+    @media (max-width:700px){
+      .check-row {
+        grid-template-columns: minmax(60px,70px) minmax(0,2fr) minmax(0,1fr);
+      }
+      .check-row .note {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<form id="kjoretoy-skjema">
+  <div class="card">
+    <h1>KJØRETØYKONTROLL</h1>
+    <p class="footer-note">
+      Forklaring resultat: 1 = I orden, 2 = Må justeres, 3 = Må repareres, 4 = Må byttes
+    </p>
+
+    <div class="grid">
+      <div>
+        <label for="forhandler">Forhandler</label>
+        <input type="text" id="forhandler" name="forhandler">
+      </div>
+      <div>
+        <label for="nmcf_nr">NMCF autorisasjonsnr.</label>
+        <input type="text" id="nmcf_nr" name="nmcf_nr">
+      </div>
+      <div>
+        <label for="eier">Eier</label>
+        <input type="text" id="eier" name="eier">
+      </div>
+      <div>
+        <label for="telefon">Telefon</label>
+        <input type="text" id="telefon" name="telefon">
+      </div>
+      <div>
+        <label for="adresse">Adresse</label>
+        <input type="text" id="adresse" name="adresse">
+      </div>
+      <div>
+        <label for="merke">Merke</label>
+        <input type="text" id="merke" name="merke">
+      </div>
+      <div>
+        <label for="modell">Modell</label>
+        <input type="text" id="modell" name="modell">
+      </div>
+      <div>
+        <label for="regnr">Reg.nr</label>
+        <input type="text" id="regnr" name="regnr">
+      </div>
+      <div>
+        <label for="regdato">Reg. dato</label>
+        <input type="text" id="regdato" name="regdato" placeholder="dd.mm.åååå">
+      </div>
+      <div>
+        <label for="km">Km.</label>
+        <input type="text" id="km" name="km">
+      </div>
+      <div>
+        <label for="sted">Sted</label>
+        <input type="text" id="sted" name="sted" placeholder="F.eks. Leksvik">
+      </div>
+      <div>
+        <label for="kontrolldato">Kontrolldato</label>
+        <input type="text" id="kontrolldato" name="kontrolldato" readonly>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="check-row check-row-header">
+      <div>Pkt.</div>
+      <div>Kontrollpunkt</div>
+      <div>Resultat</div>
+      <div>Merknad</div>
+    </div>
+
+    <!-- 1. Dekk – hjul – bremser -->
+    <div class="section-title">Dekk – hjul – bremser</div>
+
+    <div class="check-row">
+      <div class="pkt">1.1</div>
+      <div>Dekk foran (min. 1,6mm)</div>
+      <div>
+        <select name="res_1_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.2</div>
+      <div>Dekk bak (min. 1,6mm)</div>
+      <div>
+        <select name="res_1_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.3</div>
+      <div>Hjullager foran</div>
+      <div>
+        <select name="res_1_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.4</div>
+      <div>Hjullager bak</div>
+      <div>
+        <select name="res_1_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.5</div>
+      <div>Felg / hjul foran</div>
+      <div>
+        <select name="res_1_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.6</div>
+      <div>Felg / hjul bak</div>
+      <div>
+        <select name="res_1_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.7</div>
+      <div>Bremseskive foran</div>
+      <div>
+        <select name="res_1_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.8</div>
+      <div>Bremseskive/trommel bak</div>
+      <div>
+        <select name="res_1_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_8" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.9</div>
+      <div>Bremsebelegg foran</div>
+      <div>
+        <select name="res_1_9">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_9" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.10</div>
+      <div>Bremsebelegg bak</div>
+      <div>
+        <select name="res_1_10">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_10" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.11</div>
+      <div>Bremsekaliper foran</div>
+      <div>
+        <select name="res_1_11">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_11" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.12</div>
+      <div>Bremsekaliper bak</div>
+      <div>
+        <select name="res_1_12">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_12" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.13</div>
+      <div>Bremsepumpe / wire foran</div>
+      <div>
+        <select name="res_1_13">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_13" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.14</div>
+      <div>Bremsepumpe / wire bak</div>
+      <div>
+        <select name="res_1_14">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_14" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">1.15</div>
+      <div>Bremseslange foran / bak</div>
+      <div>
+        <select name="res_1_15">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_1_15" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 2. Fjæring -->
+    <div class="section-title">Fjæring</div>
+
+    <div class="check-row">
+      <div class="pkt">2.1</div>
+      <div>Gaffelben høyre</div>
+      <div>
+        <select name="res_2_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.2</div>
+      <div>Gaffelben venstre</div>
+      <div>
+        <select name="res_2_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.3</div>
+      <div>Styrelager</div>
+      <div>
+        <select name="res_2_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.4</div>
+      <div>Støtdemper bak</div>
+      <div>
+        <select name="res_2_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.5</div>
+      <div>Svingarm</div>
+      <div>
+        <select name="res_2_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.6</div>
+      <div>Svingarmslager</div>
+      <div>
+        <select name="res_2_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.7</div>
+      <div>Elektrisk støtdemper justering</div>
+      <div>
+        <select name="res_2_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">2.8</div>
+      <div>Annet</div>
+      <div>
+        <select name="res_2_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_2_8" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 3. Ramme - øvrig -->
+    <div class="section-title">Ramme - øvrig</div>
+
+    <div class="check-row">
+      <div class="pkt">3.1</div>
+      <div>Ramme</div>
+      <div>
+        <select name="res_3_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.2</div>
+      <div>Bensintank</div>
+      <div>
+        <select name="res_3_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.3</div>
+      <div>Skjerm foran / bak</div>
+      <div>
+        <select name="res_3_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.4</div>
+      <div>Skiltholder</div>
+      <div>
+        <select name="res_3_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.5</div>
+      <div>Styrelås</div>
+      <div>
+        <select name="res_3_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.6</div>
+      <div>Sete</div>
+      <div>
+        <select name="res_3_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.7</div>
+      <div>Hoved- / sidestøtte</div>
+      <div>
+        <select name="res_3_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.8</div>
+      <div>Eksosanlegg / Lyddemper</div>
+      <div>
+        <select name="res_3_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_8" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">3.9</div>
+      <div>Lakk / krom</div>
+      <div>
+        <select name="res_3_9">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_3_9" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 4. Elektrisk -->
+    <div class="section-title">Elektrisk</div>
+
+    <div class="check-row">
+      <div class="pkt">4.1</div>
+      <div>Batteri</div>
+      <div>
+        <select name="res_4_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.2</div>
+      <div>Startmotor</div>
+      <div>
+        <select name="res_4_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.3</div>
+      <div>Ladespenning</div>
+      <div>
+        <select name="res_4_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.4</div>
+      <div>Ledningsnett / kontakter</div>
+      <div>
+        <select name="res_4_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.5</div>
+      <div>Tenningslås</div>
+      <div>
+        <select name="res_4_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.6</div>
+      <div>Brytere høyre side</div>
+      <div>
+        <select name="res_4_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.7</div>
+      <div>Brytere venstre side</div>
+      <div>
+        <select name="res_4_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.8</div>
+      <div>Frontlykt</div>
+      <div>
+        <select name="res_4_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_8" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.9</div>
+      <div>Bak- / bremselys</div>
+      <div>
+        <select name="res_4_9">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_9" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.10</div>
+      <div>Blinklys</div>
+      <div>
+        <select name="res_4_10">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_10" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">4.11</div>
+      <div>Horn</div>
+      <div>
+        <select name="res_4_11">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_4_11" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 5. Instrumenter – betjening -->
+    <div class="section-title">Instrumenter – betjening</div>
+
+    <div class="check-row">
+      <div class="pkt">5.1</div>
+      <div>Speedometer</div>
+      <div>
+        <select name="res_5_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.2</div>
+      <div>Turteller</div>
+      <div>
+        <select name="res_5_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.3</div>
+      <div>Gasswire</div>
+      <div>
+        <select name="res_5_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.4</div>
+      <div>Clutchpumpe / -wire</div>
+      <div>
+        <select name="res_5_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.5</div>
+      <div>Bremsewire</div>
+      <div>
+        <select name="res_5_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.6</div>
+      <div>Speil</div>
+      <div>
+        <select name="res_5_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.7</div>
+      <div>Håndtak / holker</div>
+      <div>
+        <select name="res_5_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.8</div>
+      <div>Styre</div>
+      <div>
+        <select name="res_5_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_8" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.9</div>
+      <div>Hendler</div>
+      <div>
+        <select name="res_5_9">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_9" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">5.10</div>
+      <div>Nøkkel</div>
+      <div>
+        <select name="res_5_10">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_5_10" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 6. Motor / drivverk -->
+    <div class="section-title">Motor / drivverk</div>
+
+    <div class="check-row">
+      <div class="pkt">6.1</div>
+      <div>Drift/gange</div>
+      <div>
+        <select name="res_6_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.2</div>
+      <div>Ulyder</div>
+      <div>
+        <select name="res_6_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.3</div>
+      <div>Olje</div>
+      <div>
+        <select name="res_6_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_3" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.4</div>
+      <div>Lekkasjer</div>
+      <div>
+        <select name="res_6_4">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_4" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.5</div>
+      <div>Girkasse</div>
+      <div>
+        <select name="res_6_5">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_5" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.6</div>
+      <div>Kardang</div>
+      <div>
+        <select name="res_6_6">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_6" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.7</div>
+      <div>Funksjon (motor/girkasse)</div>
+      <div>
+        <select name="res_6_7">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_7" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.8</div>
+      <div>Clutch</div>
+      <div>
+        <select name="res_6_8">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_8" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">6.9</div>
+      <div>Kjede / drev</div>
+      <div>
+        <select name="res_6_9">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_6_9" placeholder="Merknad"></div>
+    </div>
+
+    <!-- 7. Ekstrautstyr -->
+    <div class="section-title">Ekstrautstyr</div>
+
+    <div class="check-row">
+      <div class="pkt">7.1</div>
+      <div>Vesker (side/topp)</div>
+      <div>
+        <select name="res_7_1">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_7_1" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">7.2</div>
+      <div>Varmeholker</div>
+      <div>
+        <select name="res_7_2">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_7_2" placeholder="Merknad"></div>
+    </div>
+
+    <div class="check-row">
+      <div class="pkt">7.3</div>
+      <div>Annet ekstrautstyr</div>
+      <div>
+        <select name="res_7_3">
+          <option value=""></option><option value="1">1</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+      <div class="note"><input type="text" name="note_7_3" placeholder="Merknad"></div>
+    </div>
+  </div>
+
+  <!-- Oppsummering og knapper -->
+  <div class="card">
+    <h2>Oppsummering</h2>
+    <p>Totalt antall utfylte kontrollpunkter: <span id="sum_total">0</span></p>
+    <p>Antall med resultat 1: <span id="sum_1">0</span></p>
+    <p>Antall med resultat 2: <span id="sum_2">0</span></p>
+    <p>Antall med resultat 3: <span id="sum_3">0</span></p>
+    <p>Antall med resultat 4: <span id="sum_4">0</span></p>
+    <p><strong>Antall med 3 eller 4: <span id="sum_34">0</span></strong></p>
+
+    <button class="btn" type="button" onclick="sendEmail()">
+      Send på e-post til kjoretoy@leksmotor.no
+    </button>
+
+    <button class="btn secondary" type="button" onclick="saveToGoogleSheets()">
+      Lagre i Google Sheets
+    </button>
+
+    <button class="btn print" type="button" onclick="window.print()">
+      Skriv ut / lagre som PDF
+    </button>
+  </div>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Sett dagens dato automatisk
+    var datoFelt = document.getElementById('kontrolldato');
+    if (datoFelt) {
+      var idag = new Date();
+      var formatter = new Intl.DateTimeFormat('no-NO');
+      datoFelt.value = formatter.format(idag);
+    }
+
+    // Koble summering til alle resultat-felt
+    var selects = document.querySelectorAll('select[name^="res_"]');
+    selects.forEach(function (sel) {
+      sel.addEventListener('change', oppdaterOppsummering);
+    });
+    oppdaterOppsummering();
+  });
+
+  function oppdaterOppsummering() {
+    var selects = document.querySelectorAll('select[name^="res_"]');
+    var counts = { "1": 0, "2": 0, "3": 0, "4": 0 };
+    var total = 0;
+
+    selects.forEach(function (sel) {
+      var v = (sel.value || "").trim();
+      if (v && counts.hasOwnProperty(v)) {
+        counts[v]++;
+        total++;
+      }
+    });
+
+    document.getElementById('sum_total').textContent = total;
+    document.getElementById('sum_1').textContent = counts["1"];
+    document.getElementById('sum_2').textContent = counts["2"];
+    document.getElementById('sum_3').textContent = counts["3"];
+    document.getElementById('sum_4').textContent = counts["4"];
+    document.getElementById('sum_34').textContent = counts["3"] + counts["4"];
+  }
+
+  function hentData() {
+    var form = document.getElementById('kjoretoy-skjema');
+    var data = new FormData(form);
+
+    var info = {
+      summering: {
+        total: document.getElementById('sum_total').textContent,
+        s1: document.getElementById('sum_1').textContent,
+        s2: document.getElementById('sum_2').textContent,
+        s3: document.getElementById('sum_3').textContent,
+        s4: document.getElementById('sum_4').textContent,
+        s34: document.getElementById('sum_34').textContent
+      }
+    };
+
+    data.forEach(function (value, key) {
+      info[key] = value;
+    });
+
+    return info;
+  }
+
+  function sendEmail() {
+    var info = hentData();
+
+    var subject = 'Kjøretøykontroll ' + (info.regnr || '');
+    var bodyLines = [
+      'Kjøretøykontroll',
+      '',
+      'Sted/dato: ' + (info.sted || '') + ', ' + (info.kontrolldato || ''),
+      '',
+      'Forhandler: ' + (info.forhandler || ''),
+      'Eier: ' + (info.eier || ''),
+      'Telefon: ' + (info.telefon || ''),
+      'Adresse: ' + (info.adresse || ''),
+      '',
+      'Merke/modell: ' + (info.merke || '') + ' ' + (info.modell || ''),
+      'Reg.nr: ' + (info.regnr || ''),
+      'Reg.dato: ' + (info.regdato || ''),
+      'Km: ' + (info.km || ''),
+      '',
+      'Oppsummering:',
+      'Totalt antall punkter: ' + info.summering.total,
+      'Resultat 1: ' + info.summering.s1,
+      'Resultat 2: ' + info.summering.s2,
+      'Resultat 3: ' + info.summering.s3,
+      'Resultat 4: ' + info.summering.s4,
+      'Antall med 3 eller 4: ' + info.summering.s34,
+      '',
+      '---',
+      'Detaljert skjema er lagret hos verkstedet.'
+    ];
+
+    var mailto = 'mailto:kjoretoy@leksmotor.no'
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(bodyLines.join('\n'));
+
+    window.location.href = mailto;
+  }
+
+  function saveToGoogleSheets() {
+    var info = hentData();
+    info.timestamp = new Date().toISOString();
+
+    // BYTT DENNE UT MED DIN GOOGLE APPS SCRIPT WEB-APP URL (som slutter på /exec)
+    var WEB_APP_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    fetch(WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ data: info })
+    }).then(function () {
+      alert('Kontrollen er sendt til Google Sheets.');
+    }).catch(function (err) {
+      console.error(err);
+      alert('Feil ved lagring til Google Sheets.');
+    });
+  }
+</script>
+
+</body>
+</html>
